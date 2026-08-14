@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Wajiha's Birthday Countdown</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Space+Mono:wght@400;700&family=Sora:wght@300;400;600&display=swap');
+  :root{ --plum:#2B1B33; --plum-deep:#1D1123; --gold:#E8B84B; --blush:#F0AEBE; --cream:#FBF3E7; --sage:#7FA98D; }
+  * { box-sizing: border-box; margin:0; padding:0; }
+  html, body { height: 100%; }
+  body{ background: radial-gradient(ellipse at top, var(--plum) 0%, var(--plum-deep) 70%); color: var(--cream); font-family: 'Sora', sans-serif; min-height: 100vh; display: flex; align-items: center; justify-content: center; overflow-x: hidden; position: relative; padding: 32px 20px; }
+  .ember{ position: fixed; bottom: -10px; border-radius: 50%; opacity: 0.6; animation: rise linear infinite; pointer-events: none; }
+  @keyframes rise{ 0%{ transform: translateY(0) translateX(0); opacity: 0; } 10%{ opacity: 0.7; } 90%{ opacity: 0.4; } 100%{ transform: translateY(-110vh) translateX(var(--drift, 20px)); opacity: 0; } }
+  @media (prefers-reduced-motion: reduce){ .ember{ animation: none; display:none; } *{ transition: none !important; animation-duration: 0.01ms !important; } }
+  .stage{ position: relative; z-index: 2; text-align: center; max-width: 720px; width: 100%; }
+  .eyebrow{ font-family: 'Space Mono', monospace; letter-spacing: 0.35em; text-transform: uppercase; font-size: 12px; color: var(--gold); margin-bottom: 18px; }
+  h1{ font-family: 'Fraunces', serif; font-weight: 600; font-style: italic; font-size: clamp(2.4rem, 7vw, 4.6rem); line-height: 1.05; color: var(--cream); margin-bottom: 8px; }
+  h1 .amp{ color: var(--blush); font-style: normal; }
+  .subline{ font-size: 15px; color: var(--cream); opacity: 0.65; margin-bottom: 52px; font-weight: 300; letter-spacing: 0.02em; }
+  .clock{ display: flex; justify-content: center; gap: clamp(10px, 3vw, 26px); flex-wrap: wrap; margin-bottom: 44px; }
+  .unit{ display: flex; flex-direction: column; align-items: center; min-width: 88px; }
+  .digits{ font-family: 'Space Mono', monospace; font-weight: 700; font-size: clamp(2.2rem, 8vw, 3.4rem); color: var(--cream); background: rgba(255,255,255,0.04); border: 1px solid rgba(232,184,75,0.25); border-radius: 10px; padding: 14px 6px; width: 100%; line-height: 1; box-shadow: 0 10px 30px -12px rgba(0,0,0,0.6); }
+  .label{ margin-top: 10px; font-family: 'Space Mono', monospace; font-size: 11px; letter-spacing: 0.2em; text-transform: uppercase; color: var(--sage); }
+  .colon{ font-family: 'Space Mono', monospace; font-size: clamp(2rem, 6vw, 3rem); color: var(--gold); opacity: 0.5; align-self: center; padding-bottom: 26px; }
+  .datebar{ display: inline-flex; align-items: center; gap: 10px; font-family: 'Space Mono', monospace; font-size: 12px; color: var(--blush); letter-spacing: 0.08em; border-top: 1px solid rgba(240,174,190,0.25); padding-top: 18px; }
+  .dot{ width: 5px; height: 5px; border-radius: 50%; background: var(--gold); display: inline-block; }
+  .celebrate{ display: none; }
+  .celebrate.show{ display: block; }
+  .celebrate h1{ color: var(--gold); }
+  .cake{ font-size: clamp(3rem, 10vw, 5rem); margin-bottom: 20px; animation: bounce 1.6s ease-in-out infinite; }
+  @keyframes bounce{ 0%,100%{ transform: translateY(0); } 50%{ transform: translateY(-10px); } }
+  .hidden{ display: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div id="countdownView">
+    <div class="eyebrow">counting the days until</div>
+    <h1>Wajiha <span class="amp">Ahad</span></h1>
+    <div class="subline">turns a year more wonderful</div>
+    <div class="clock">
+      <div class="unit"><div class="digits" id="days">00</div><div class="label">Days</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="digits" id="hours">00</div><div class="label">Hours</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="digits" id="minutes">00</div><div class="label">Mins</div></div>
+      <div class="colon">:</div>
+      <div class="unit"><div class="digits" id="seconds">00</div><div class="label">Secs</div></div>
+    </div>
+    <div class="datebar"><span class="dot"></span> August 15, 2026</div>
+  </div>
+  <div id="celebrateView" class="celebrate">
+    <div class="cake">🎂</div>
+    <div class="eyebrow">today is the day</div>
+    <h1>Happy Birthday,<br>Wajiha!</h1>
+    <div class="subline">May this year bring you everything good.</div>
+  </div>
+</div>
+<script>
+  const emberColors = ['#E8B84B', '#F0AEBE', '#7FA98D'];
+  for (let i = 0; i < 22; i++) {
+    const e = document.createElement('div');
+    e.className = 'ember';
+    const size = 3 + Math.random() * 5;
+    e.style.width = size + 'px';
+    e.style.height = size + 'px';
+    e.style.left = Math.random() * 100 + 'vw';
+    e.style.background = emberColors[Math.floor(Math.random() * emberColors.length)];
+    e.style.setProperty('--drift', (Math.random() * 60 - 30) + 'px');
+    e.style.animationDuration = (10 + Math.random() * 10) + 's';
+    e.style.animationDelay = (Math.random() * 10) + 's';
+    document.body.appendChild(e);
+  }
+  const target = new Date('2026-08-15T00:00:00');
+  function tick(){
+    const now = new Date();
+    const diff = target - now;
+    if (diff <= 0){
+      document.getElementById('countdownView').classList.add('hidden');
+      document.getElementById('celebrateView').classList.add('show');
+      clearInterval(timer);
+      return;
+    }
+    const days = Math.floor(diff / (1000*60*60*24));
+    const hours = Math.floor((diff / (1000*60*60)) % 24);
+    const minutes = Math.floor((diff / (1000*60)) % 60);
+    const seconds = Math.floor((diff / 1000) % 60);
+    document.getElementById('days').textContent = String(days).padStart(2,'0');
+    document.getElementById('hours').textContent = String(hours).padStart(2,'0');
+    document.getElementById('minutes').textContent = String(minutes).padStart(2,'0');
+    document.getElementById('seconds').textContent = String(seconds).padStart(2,'0');
+  }
+  tick();
+  const timer = setInterval(tick, 1000);
+</script>
+</body>
+</html>
